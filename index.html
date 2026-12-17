@@ -66,7 +66,7 @@ nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
 nav a:hover{color:var(--ink)}
 
 /* Abertura */
-.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
 .hero h1{font-size:clamp(2.2rem,4.6vw,3.4rem)}
 .hero h1 span{color:var(--accent)}
 .hero .lead{margin-top:14px;font-size:1.08rem}
@@ -191,14 +191,9 @@ nav a.active{color:var(--ink)}
 @media (max-width:720px){
   :root{--pad:18px}
   html{-webkit-text-size-adjust:100%}
-  .bar{flex-wrap:nowrap;gap:12px;min-height:56px}
-  nav{min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
-  nav::-webkit-scrollbar{display:none}
-  nav ul{flex-wrap:nowrap;gap:0 4px;width:max-content;padding:0 14px;margin-left:auto}
-  nav a{display:block;padding:12px 8px;font-size:.9rem;white-space:nowrap}
-  nav a::after{left:8px;right:8px;bottom:6px}
+  .bar{flex-wrap:nowrap;min-height:56px}
   .brand{font-size:1.15rem;flex:none}
-  .hero{padding:28px 0 20px;gap:28px}
+  .hero{padding-block:28px 20px;gap:28px}
   .hero .lead{font-size:1rem}
   .facts{gap:8px}
   .facts li{font-size:.85rem;padding:6px 12px}
@@ -218,6 +213,38 @@ nav a.active{color:var(--ink)}
   .cards>li:hover,.steps li:hover,.team li:hover{transform:none;box-shadow:none;border-color:var(--line)}
 }
 @media (hover:none){.cards>li:hover,.steps li:hover,.team li:hover{transform:none;box-shadow:none}}
+
+/* Sidebar (menu em telemóvel e tablet) */
+.menu-btn,.scrim,.nav-cta{display:none}
+@media (max-width:820px){
+  .menu-btn{display:grid;place-items:center;position:relative;z-index:3;width:44px;height:44px;margin-right:-8px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+  .menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:22px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .2s}
+  .menu-btn span{position:relative}
+  .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+  .menu-btn span::before{top:-7px}
+  .menu-btn span::after{top:7px}
+  .nav-open .menu-btn span{background:transparent}
+  .nav-open .menu-btn span::before{transform:translateY(7px) rotate(45deg)}
+  .nav-open .menu-btn span::after{transform:translateY(-7px) rotate(-45deg)}
+  .scrim{display:block;position:fixed;inset:0;z-index:1;background:rgba(8,14,28,.55);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .nav-open .scrim{opacity:1;visibility:visible;transition:opacity .3s}
+  #menu{position:fixed;top:0;right:0;bottom:0;z-index:2;width:min(320px,84vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-16px 0 40px rgba(8,14,28,.25);padding:76px 20px 24px;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+  .nav-open #menu{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  #menu ul{flex-direction:column;flex-wrap:nowrap;gap:2px;width:auto;margin:0;padding:0}
+  #menu a:not(.btn){display:block;padding:14px 14px;border-radius:10px;border-left:3px solid transparent;font-size:1.05rem;font-weight:500;color:var(--ink)}
+  #menu a::after{display:none}
+  #menu a:not(.btn):hover{background:var(--accent-soft)}
+  #menu a.active:not(.btn){background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent)}
+  .nav-cta{display:block;margin-top:18px}
+  #menu .nav-cta .btn{display:block;text-align:center;color:#fff;padding:14px 20px;font-size:1rem}
+  #menu li{opacity:0;transform:translateX(16px)}
+  .nav-open #menu li{opacity:1;transform:none;transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k,0)*45ms + 120ms)}
+  html.nav-open{overflow:hidden}
+}
+@media (prefers-reduced-motion: reduce){
+  #menu,.scrim,.menu-btn span,.menu-btn span::before,.menu-btn span::after{transition:none!important}
+  #menu li{opacity:1;transform:none;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -228,13 +255,16 @@ nav a.active{color:var(--ink)}
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="5" fill="var(--accent)"/><circle cx="4" cy="4" r="2.5" fill="var(--ink)"/><circle cx="24" cy="4" r="2.5" fill="var(--ink)"/><circle cx="4" cy="24" r="2.5" fill="var(--ink)"/><circle cx="24" cy="24" r="2.5" fill="var(--ink)"/><path d="M6 6l5 5M22 6l-5 5M6 22l5-5M22 22l-5-5" stroke="var(--accent)" stroke-width="1.6"/></svg>
       NóCentral
     </a>
-    <nav aria-label="Secções">
+    <button class="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+    <div class="scrim" aria-hidden="true"></div>
+    <nav id="menu" aria-label="Secções">
       <ul>
-        <li><a href="#servicos">Serviços</a></li>
-        <li><a href="#metodo">Como trabalhamos</a></li>
-        <li><a href="#projeto">Projeto em destaque</a></li>
-        <li><a href="#equipa">Equipa</a></li>
-        <li><a href="#contacto">Contacto</a></li>
+        <li style="--k:0"><a href="#servicos">Serviços</a></li>
+        <li style="--k:1"><a href="#metodo">Como trabalhamos</a></li>
+        <li style="--k:2"><a href="#projeto">Projeto em destaque</a></li>
+        <li style="--k:3"><a href="#equipa">Equipa</a></li>
+        <li style="--k:4"><a href="#contacto">Contacto</a></li>
+        <li class="nav-cta" style="--k:5"><a class="btn" href="#contacto">Peça um diagnóstico</a></li>
       </ul>
     </nav>
   </div>
@@ -472,6 +502,29 @@ nav a.active{color:var(--ink)}
     });
     card.addEventListener("pointerleave",()=>card.style.transform="");
   }
+  // menu lateral (sidebar) em ecrãs pequenos
+  const btn=document.querySelector(".menu-btn"),menu=document.getElementById("menu"),root=document.documentElement;
+  const small=matchMedia("(max-width:820px)");
+  const setMenu=open=>{
+    root.classList.toggle("nav-open",open);
+    btn.setAttribute("aria-expanded",open);
+    btn.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");
+    if(open)setTimeout(()=>menu.querySelector("a")?.focus(),120);
+  };
+  btn.addEventListener("click",()=>setMenu(!root.classList.contains("nav-open")));
+  document.querySelector(".scrim").addEventListener("click",()=>setMenu(false));
+  menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+  addEventListener("keydown",e=>{
+    if(!root.classList.contains("nav-open"))return;
+    if(e.key==="Escape"){setMenu(false);btn.focus()}
+    if(e.key==="Tab"){
+      const f=[btn,...menu.querySelectorAll("a")],i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+      else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+    }
+  });
+  small.addEventListener("change",()=>{if(!small.matches)setMenu(false)});
+
   // slider de serviços
   const track=document.querySelector(".cards");
   if(track){
